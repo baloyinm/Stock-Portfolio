@@ -112,3 +112,18 @@ G3. One Design System per brand or theme, never a parallel kit: `ui/white-label-
 G4. The plan card (P1) carries one more line when the task touches anything a person sees (the card may be 10 lines with it): `Design: Claude Design <link>` or `Design: skipped because <reason>`. Every screen has a line in `docs/DESIGN-LOG.md`, and `python3 <library>/rules/claude-design-rule/check_design_link.py --base origin/main --strict` runs in the project's tests or CI: a new screen with no linked design is a PROBLEM. Only Ntsakisi waives, in writing (`waived: owner <date>`).
 G5. After building: the UX gate plus a side-by-side look (the built screen at 1440 and 390 next to its board; each difference fixed or written down). The final summary carries one line: `Design: <link> · rounds <n> · side-by-side <done / NOT RUN> · check <result line>`.
 <!-- reuse-rule:end -->
+
+<!-- agent-checkpoint:start v1.0.0 — managed by baloyinm/Re-usable-Component/automations/agent-checkpoint-script/RULE.md; update it there, not here -->
+## Save work as you go (checkpoint rule)
+
+An agent can stop at any moment (usage limit, credits, server restart). Work that is not pushed is lost. So:
+
+1. **Read first.** At the start of every session run `resume.sh` (or read `.checkpoint/RESUME.md`). If a `wip/<task>` branch exists, locally or on the remote, continue it. **Never start over** while a wip branch exists.
+2. **Checkpoint at least every 20 minutes, and after every green step** (a passing test, a finished screen, a working script, a migration written):
+   `CHECKPOINT_NEXT="<what comes next>" CHECKPOINT_RERUN="<exact command to re-run>" checkpoint.sh "<what was just done>"`
+3. Set `CHECKPOINT_TASK=<short-task-name>` once per task so every checkpoint lands on the same `wip/<task>` branch.
+4. Checkpoint **before** anything risky (a big refactor, a long install, a long test run) and **before** you reply that you are done.
+5. If `checkpoint.sh` refuses (secret found), remove the secret or add the file to `.gitignore` and run it again. Never bypass the refusal. If the push is refused twice the work is still committed locally: say so and try again later.
+6. Never force-push, never reset away a wip branch. When tests are green and the task is finished, run `finish.sh` (it merges into main, deletes the wip branch and clears the resume note).
+7. Checkpointing does not need credits to decide: it is plain git. Do it even when you are nearly out of budget; it is the last thing to skip.
+<!-- agent-checkpoint:end -->
